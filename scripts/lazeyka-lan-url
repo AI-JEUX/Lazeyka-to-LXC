@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG=/var/lib/lazeyka/.config/lazeyka/lan.json
+if [[ ! -r "$CONFIG" ]]; then
+  echo "LAZEYKA config not found: $CONFIG" >&2
+  echo "Install the official Linux package and start lazeyka-headless first." >&2
+  exit 1
+fi
+command -v ip >/dev/null || { echo "iproute2 is required." >&2; exit 1; }
+
+readarray -t values < <(python3 - "$CONFIG" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as f:
+    cfg = json.load(f)
+for value in (
+    str(cfg.get("hubPort", 20900)),
+    str(cfg.get("proxyPort", 20901)),
+    str(cfg.get("token", "")),
+    str(cfg.get("share", True)).lower(),
+):
+    print(value)
+PY
+)
+HUB_PORT=${values[0]:-20900}
+PROXY_PORT=${values[1]:-20901}
+TOKEN=${values[2]:-}
+SHARE=${values[3]:-true}
+
+IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i=1;i<=NF;i++) if ($i=="src") {print $(i+1); exit}}')
+if [[ -z "$IP" ]]; then
+  IP=$(ip -o -4 addr show scope global | awk 'NR==1 {split($4,a,"/"); print a[1]}')
+fi
+if [[ -z "$IP" ]]; then
+  echo "No IPv4 address found on the container." >&2
+  exit 1
+fi
+if [[ -z "$TOKEN" ]]; then
+  echo "LAN token is not initialized yet. Start the LAZEYKA service and retry." >&2
+  exit 1
+fi
+
+printf 'Container IP: %s\n' "$IP"
+printf 'Pult:         http://%s:%s/?k=%s\n' "$IP" "$HUB_PORT" "$TOKEN"
+printf 'Setup page:   http://%s:%s/setup\n' "$IP" "$HUB_PORT"
+if [[ "$SHARE" == "true" ]]; then
+  printf 'Proxy:        %s:%s\n' "$IP" "$PROXY_PORT"
+else
+  printf 'Proxy:        sharing is disabled in LAZEYKA settings\n'
+fi
+printf '\nThe Pult URL contains its access key. Keep it private and allow these ports only from trusted LAN clients.\n'

@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SERVICE=lazeyka-headless.service
+systemctl start "$SERVICE"
+
+for _ in $(seq 1 45); do
+  if systemctl is-active --quiet "$SERVICE"; then
+    port=$(python3 - <<'PY'
+import json
+with open('/var/lib/lazeyka/.config/lazeyka/lan.json', encoding='utf-8') as f:
+    print(json.load(f).get('hubPort', 20900))
+PY
+)
+    if ss -H -ltn 2>/dev/null | awk '{print $4}' | grep -q ":${port}$"; then
+      exec /usr/local/bin/lazeyka-lan-url
+    fi
+  else
+    break
+  fi
+  sleep 1
+done
+
+echo "LAZEYKA is not serving its Pult yet. Recent service log:" >&2
+journalctl -u "$SERVICE" -n 60 --no-pager >&2 || true
+exit 1

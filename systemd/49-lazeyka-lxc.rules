@@ -1,0 +1,12 @@
+// Allow the dedicated LAZEYKA process to invoke only its three upstream helpers
+// without an interactive polkit prompt. The LAN controller itself requires a
+// random access token; the helpers still validate their own arguments.
+polkit.addRule(function (action, subject) {
+  if (subject.user === "lazeyka" && [
+    "com.lazeyka.zapret.control",
+    "com.lazeyka.dns.control",
+    "com.lazeyka.incy.tun"
+  ].indexOf(action.id) !== -1) {
+    return polkit.Result.YES;
+  }
+});

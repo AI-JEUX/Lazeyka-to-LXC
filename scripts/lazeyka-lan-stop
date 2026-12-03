@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+systemctl stop lazeyka-headless.service
+printf 'LAZEYKA headless process stopped; the Pult and shared proxy are offline.\n'

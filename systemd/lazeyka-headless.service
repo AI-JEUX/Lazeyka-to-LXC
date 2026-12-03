@@ -1,0 +1,20 @@
+[Unit]
+Description=LAZEYKA desktop app (headless, LAN control enabled)
+Wants=network-online.target
+After=network-online.target dbus.service
+
+[Service]
+Type=simple
+User=lazeyka
+Group=lazeyka
+Environment=HOME=/var/lib/lazeyka
+Environment=XDG_CONFIG_HOME=/var/lib/lazeyka/.config
+Environment=QT_X11_NO_MITSHM=1
+WorkingDirectory=/var/lib/lazeyka
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/xvfb-run -a -s "-screen 0 1280x800x24 -nolisten tcp" /usr/bin/lazeyka --disable-gpu
+Restart=on-failure
+RestartSec=5
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
