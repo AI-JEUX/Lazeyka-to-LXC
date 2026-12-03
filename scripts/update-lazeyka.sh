@@ -28,6 +28,7 @@ trap cleanup EXIT
 PACKAGE="$TMP_DIR/LAZEYKA_amd64.deb"
 python3 /usr/local/lib/lazeyka/download_latest_deb.py "$PACKAGE"
 DEBIAN_FRONTEND=noninteractive apt-get install -y "$PACKAGE"
+/usr/local/lib/lazeyka/configure-apparmor.sh
 
 if [[ $WAS_ACTIVE -eq 1 ]]; then
   systemctl start "$SERVICE"

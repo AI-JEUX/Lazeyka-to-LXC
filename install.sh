@@ -20,13 +20,14 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
-apt-get install -y ca-certificates curl dbus-x11 iproute2 python3 xauth xvfb
+apt-get install -y apparmor ca-certificates curl dbus-x11 iproute2 python3 xauth xvfb
 
 # Install the signed-by-GitHub-release package, checking both the published
 # checksum file and GitHub's immutable asset digest before apt touches the file.
 PACKAGE="$TMP_DIR/LAZEYKA_amd64.deb"
 python3 "$SOURCE_DIR/scripts/download_latest_deb.py" "$PACKAGE"
 apt-get install -y "$PACKAGE"
+bash "$SOURCE_DIR/scripts/configure-apparmor.sh"
 
 if ! getent passwd lazeyka >/dev/null; then
   useradd --system --user-group --create-home --home-dir /var/lib/lazeyka --shell /usr/sbin/nologin lazeyka
@@ -79,6 +80,7 @@ install -m 0644 "$SOURCE_DIR/systemd/49-lazeyka-lxc.rules" /etc/polkit-1/rules.d
 
 install -d -m 0755 /usr/local/lib/lazeyka /usr/local/bin /usr/local/sbin
 install -m 0644 "$SOURCE_DIR/scripts/download_latest_deb.py" /usr/local/lib/lazeyka/download_latest_deb.py
+install -m 0755 "$SOURCE_DIR/scripts/configure-apparmor.sh" /usr/local/lib/lazeyka/configure-apparmor.sh
 install -m 0755 "$SOURCE_DIR/scripts/lazeyka-lan-url" /usr/local/bin/lazeyka-lan-url
 install -m 0755 "$SOURCE_DIR/scripts/lazeyka-lan-start" /usr/local/bin/lazeyka-lan-start
 install -m 0755 "$SOURCE_DIR/scripts/lazeyka-lan-stop" /usr/local/bin/lazeyka-lan-stop

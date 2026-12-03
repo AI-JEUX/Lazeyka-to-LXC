@@ -15,8 +15,9 @@ sudo ./install.sh
 1. Загружает последний `LAZEYKA_amd64.deb` из GitHub Releases и сверяет SHA-256 с файлом релиза и GitHub asset digest.
 2. Устанавливает официальный пакет и `xvfb`.
 3. Создаёт системного пользователя `lazeyka`, включает автозапуск раздела «Локальная сеть» и настраивает systemd.
-4. Разрешает через polkit только три upstream helper-действия LAZEYKA, необходимые для headless-управления Zapret, DNS и INCY.
-5. Запускает `lazeyka-headless.service` и выводит адреса пульта/прокси.
+4. Добавляет в локальное исключение AppArmor LAZEYKA разрешения IPv4/IPv6 TCP/UDP, нужные встроенному LAN-пульту, прокси и DNS. Остальная защита AppArmor остаётся включённой.
+5. Разрешает через polkit только три upstream helper-действия LAZEYKA, необходимые для headless-управления Zapret, DNS и INCY.
+6. Запускает `lazeyka-headless.service` и выводит адреса пульта/прокси.
 
 Обновить официальный пакет позже:
 
